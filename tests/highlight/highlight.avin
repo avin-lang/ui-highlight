@@ -50,6 +50,56 @@ lavinFence()
   val open = h.highlight("```avin", h.initial())
   assert(hasSpan(h.highlight("val s = 1", open.state).spans, 0, 3, DarkKeyword))
 
+@test("an .md highlighter is found and colours a heading")
+markdownHeading()
+  val h = textmateHighlighter("md").get
+  assert(colorAt(h.highlight("# Title", h.initial()).spans, 2).isDefined)
+
+@test("a .markdown highlighter is found too")
+markdownLongExtension()
+  assert(textmateHighlighter("markdown").isDefined)
+
+@test("a markdown highlighter leaves plain prose uncoloured")
+markdownProse()
+  val h = textmateHighlighter("md").get
+  assertEq(colorAt(h.highlight("just some words", h.initial()).spans, 0), None)
+
+@test("a markdown avin fence colours the line inside it as Avin")
+markdownAvinFence()
+  val h = textmateHighlighter("md").get
+  val open = h.highlight("```avin", h.initial())
+  assert(hasSpan(h.highlight("val s = 1", open.state).spans, 0, 3, DarkKeyword))
+
+@test("a markdown fence of a language not carried leaves its lines plain of keywords")
+markdownOtherFence()
+  val h = textmateHighlighter("md").get
+  val open = h.highlight("```cobol", h.initial())
+  assert(colorAt(h.highlight("val s = 1", open.state).spans, 0) != Some(long(DarkKeyword)))
+
+@test("a markdown fence's state ends at its closing fence")
+markdownFenceCloses()
+  val h = textmateHighlighter("md").get
+  val open = h.highlight("```avin", h.initial())
+  val inside = h.highlight("val s = 1", open.state)
+  val close = h.highlight("```", inside.state)
+  assertEq(colorAt(h.highlight("val is prose", close.state).spans, 0), None)
+
+@test("a .hocon highlighter is found and colours a number and a comment")
+hoconFound()
+  val h = textmateHighlighter("hocon").get
+  val r = h.highlight("size = 42 # note", h.initial())
+  assert(hasSpan(r.spans, 7, 9, DarkNumber))
+  assert(colorAt(r.spans, 10).isDefined)
+
+@test("a .hocon highlighter colours a quoted string")
+hoconString()
+  val h = textmateHighlighter("hocon").get
+  assert(colorAt(h.highlight("name = \"ui\"", h.initial()).spans, 8).isDefined)
+
+@test("a .conf highlighter is the HOCON one")
+hoconConf()
+  assert(textmateHighlighter("conf").isDefined)
+
 @test("the case of an extension does not matter")
 extensionCase()
   assert(textmateHighlighter("AVIN").isDefined)

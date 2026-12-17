@@ -14,13 +14,13 @@ its `avin.hocon`, beside ui:
 
 ```hocon
 dependencies {
-  ui { git = "github.com/avin-lang/ui", version = "0.0.4" }
-  ui-highlight { git = "github.com/avin-lang/ui-highlight", version = "0.0.1" }
+  ui { git = "github.com/avin-lang/ui", version = "0.0.7" }
+  ui-highlight { git = "github.com/avin-lang/ui-highlight", version = "0.0.2" }
 }
 ```
 
-or with `avin add github.com/avin-lang/ui-highlight@0.0.1`. ui-highlight 0.0.1 needs avin 0.0.71
-or later and ui 0.0.4.
+or with `avin add github.com/avin-lang/ui-highlight@0.0.2`. ui-highlight 0.0.2 needs avin 0.0.73
+or later and ui 0.0.7.
 
 ```text
 import dev.avinlang.ui.{codeEditor, document, plainHighlighter}
@@ -52,7 +52,7 @@ On Debian or Ubuntu the package is `libonig-dev`.
 
 | Function | Highlighter |
 | --- | --- |
-| `textmateHighlighter(extension, palette = darkPalette())` | For files ending in `.extension` (no dot, any case), from the grammars `highlighter` carries: `avin`, `lavin`, `sysl`, `rs`, `py`, `ts`, `js`, `json`, `yml`, `sh`, `html`, `xml`, `css`, `go` and the rest; an `Option[LineHighlighter]`, `None` for an extension it carries no grammar for |
+| `textmateHighlighter(extension, palette = darkPalette())` | For files ending in `.extension` (no dot, any case), from the grammars `highlighter` carries: `avin`, `lavin`, `sysl`, `md`, `hocon`, `conf`, `rs`, `py`, `ts`, `js`, `json`, `yml`, `sh`, `html`, `xml`, `css`, `go` and the rest (a Markdown fence in avin, sysl, lavin, bash, json, yaml or hocon is coloured as that language); an `Option[LineHighlighter]`, `None` for an extension it carries no grammar for |
 | `textmateFromJson(grammar, palette = darkPalette())` | For a grammar's `.tmLanguage.json` text the program read itself; a `Result[LineHighlighter, string]`, `Err` saying why text that is no grammar is not one |
 | `textmateFrom(h, palette = darkPalette())` | For a grammar already loaded as a `Highlighter` |
 
