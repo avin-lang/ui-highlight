@@ -1,0 +1,111 @@
+module tests.palette
+
+// The palettes: the two syslui-highlight gives, one built in Avin, and `colorOf` on each, with the
+// field Avin calls `strings` crossing as Sysl's `string` both ways.
+import tests.hasSpan
+import dev.avinlang.uihighlight.{Palette, darkPalette, lightPalette, textmateFromJson}
+
+// A grammar of one rule: a single-quoted run is a string.
+private val Quotes = """
+  { "scopeName": "source.q", "patterns": [ { "match": "'[^']*'", "name": "string.quoted.q" } ] }
+  """
+
+// A palette with every colour different from the dark and the light ones'.
+private mine() -> Palette = Palette(
+  0x010101, 0x020202, 0x030303, 0x040404, 0x050505, 0x060606, 0x070707, 0x080808
+)
+
+@test("the dark palette is Atom's One Dark")
+dark()
+  assertEq(
+    darkPalette(),
+    Palette(0xC678DD, 0x98C379, 0x5C6370, 0xD19A66, 0xE5C07B, 0x61AFEF, 0xE06C75, 0xABB2BF),
+  )
+
+@test("the light palette is Atom's One Light")
+light()
+  assertEq(
+    lightPalette(),
+    Palette(0xA626A4, 0x50A14F, 0xA0A1A7, 0x986801, 0xC18401, 0x4078F2, 0xE45649, 0x383A42),
+  )
+
+@test("the dark palette's string colour comes back as strings")
+darkStrings()
+  assertEq(darkPalette().strings, 0x98C379)
+
+@test("the dark and the light palettes differ")
+darkIsNotLight()
+  assert(darkPalette() != lightPalette())
+
+@test("colorOf names each of the eight categories of the dark palette")
+colorOfDark()
+  val p = darkPalette()
+  assertEq(p.colorOf("keyword"), Some(p.keyword))
+  assertEq(p.colorOf("string"), Some(p.strings))
+  assertEq(p.colorOf("comment"), Some(p.comment))
+  assertEq(p.colorOf("number"), Some(p.number))
+  assertEq(p.colorOf("type"), Some(p.type))
+  assertEq(p.colorOf("function"), Some(p.function))
+  assertEq(p.colorOf("variable"), Some(p.variable))
+  assertEq(p.colorOf("punctuation"), Some(p.punctuation))
+
+@test("colorOf names the light palette's colours")
+colorOfLight()
+  assertEq(lightPalette().colorOf("keyword"), Some(0xA626A4))
+  assertEq(lightPalette().colorOf("string"), Some(0x50A14F))
+
+@test("colorOf of an empty name is None")
+colorOfEmpty()
+  assertEq(darkPalette().colorOf(""), None)
+
+@test("colorOf of a name that is no category is None")
+colorOfUnknown()
+  assertEq(darkPalette().colorOf("operator"), None)
+
+@test("colorOf of the Avin field's name strings is None: the category is string")
+colorOfFieldName()
+  assertEq(darkPalette().colorOf("strings"), None)
+
+@test("colorOf is case sensitive")
+colorOfCase()
+  assertEq(darkPalette().colorOf("Keyword"), None)
+
+@test("a palette built in Avin keeps each field it was given")
+builtFields()
+  val p = mine()
+  assertEq(p.keyword, 0x010101)
+  assertEq(p.strings, 0x020202)
+  assertEq(p.punctuation, 0x080808)
+
+@test("a palette built in Avin crosses with strings as its string colour")
+builtColorOf()
+  val p = mine()
+  assertEq(p.colorOf("keyword"), Some(0x010101))
+  assertEq(p.colorOf("string"), Some(0x020202))
+  assertEq(p.colorOf("comment"), Some(0x030303))
+  assertEq(p.colorOf("punctuation"), Some(0x080808))
+
+@test("a palette built with named fields crosses the same as one built in order")
+builtNamed()
+  val p = Palette(
+    keyword = 1,
+    strings = 2,
+    comment = 3,
+    number = 4,
+    type = 5,
+    function = 6,
+    variable = 7,
+    punctuation = 8,
+  )
+  assertEq(p, Palette(1, 2, 3, 4, 5, 6, 7, 8))
+  assertEq(p.colorOf("string"), Some(2))
+
+@test("a highlighter given a palette built in Avin colours a string with its strings colour")
+builtHighlights()
+  val h = textmateFromJson(Quotes, mine()).ok.get
+  assert(hasSpan(h.highlight("x = 'abc'", h.initial()).spans, 4, 9, 0x020202))
+
+@test("a highlighter given the dark palette colours a string with the dark string colour")
+darkHighlightsString()
+  val h = textmateFromJson(Quotes).ok.get
+  assert(hasSpan(h.highlight("'a'", h.initial()).spans, 0, 3, 0x98C379))

@@ -1,0 +1,144 @@
+module tests.highlight
+
+// The highlighters themselves: found by a file's extension among the grammars the `highlighter`
+// package carries, made from a grammar's JSON text, and made from a grammar already loaded; and what
+// each colours in a row.
+import tests.{colorAt, hasSpan}
+
+import dev.avinlang.uihighlight.{
+  Highlighter, grammarForExtension, grammarForLanguage, lightPalette, textmateFrom,
+  textmateFromJson, textmateHighlighter
+}
+
+private val DarkKeyword = 0xC678DD
+private val DarkNumber = 0xD19A66
+private val DarkComment = 0x5C6370
+private val DarkVariable = 0xE06C75
+
+// A grammar of one rule: every `hi` is a keyword.
+private val Tiny = """
+  { "scopeName": "source.t", "patterns": [ { "match": "hi", "name": "keyword.t" } ] }
+  """
+
+@test("an .avin highlighter is found and colours a declaration, its name, a number and a comment")
+avinFound()
+  val h = textmateHighlighter("avin").get
+  val r = h.highlight("val n = 42 // note", h.initial())
+  assert(hasSpan(r.spans, 0, 3, DarkKeyword))
+  assert(hasSpan(r.spans, 4, 5, DarkVariable))
+  assert(hasSpan(r.spans, 8, 10, DarkNumber))
+  assert(hasSpan(r.spans, 11, 18, DarkComment))
+  assertEq(colorAt(r.spans, 3), None)
+
+@test("an .lavin highlighter is found and colours a program line as Avin")
+lavinFound()
+  val h = textmateHighlighter("lavin").get
+  val r = h.highlight("    val n = 42", h.initial())
+  assert(hasSpan(r.spans, 4, 7, DarkKeyword))
+  assert(hasSpan(r.spans, 12, 14, DarkNumber))
+
+@test("an .lavin highlighter leaves a prose line uncoloured as a keyword")
+lavinProse()
+  val h = textmateHighlighter("lavin").get
+  assert(
+    colorAt(h.highlight("val is a word here.", h.initial()).spans, 0) != Some(long(DarkKeyword))
+  )
+
+@test("an .lavin highlighter carries an avin fence's state to the line inside it")
+lavinFence()
+  val h = textmateHighlighter("lavin").get
+  val open = h.highlight("```avin", h.initial())
+  assert(hasSpan(h.highlight("val s = 1", open.state).spans, 0, 3, DarkKeyword))
+
+@test("the case of an extension does not matter")
+extensionCase()
+  assert(textmateHighlighter("AVIN").isDefined)
+  assert(textmateHighlighter("Lavin").isDefined)
+
+@test("an unknown extension gives None")
+unknownExtension()
+  assert(textmateHighlighter("nope").isEmpty)
+
+@test("an empty extension gives None")
+emptyExtension()
+  assert(textmateHighlighter("").isEmpty)
+
+@test("an extension given with its dot gives None")
+dottedExtension()
+  assert(textmateHighlighter(".avin").isEmpty)
+
+@test("a highlighter's first state is 0")
+initialState()
+  assertEq(textmateHighlighter("avin").get.initial(), 0)
+
+@test("the light palette given to a highlighter colours with the light keyword")
+lightHighlighter()
+  val h = textmateHighlighter("avin", lightPalette()).get
+  assert(hasSpan(h.highlight("val n = 42", h.initial()).spans, 0, 3, 0xA626A4))
+
+@test("a tiny grammar's JSON gives a highlighter colouring what its rule names")
+tinyGrammar()
+  val h = textmateFromJson(Tiny).ok.get
+  val r = h.highlight("oh hi there", h.initial())
+  assert(hasSpan(r.spans, 3, 5, DarkKeyword))
+  assertEq(r.spans.length, 1)
+
+@test("a tiny grammar colours nothing in a row its rule does not match")
+tinyGrammarNoMatch()
+  val h = textmateFromJson(Tiny).ok.get
+  assertEq(h.highlight("oh no", h.initial()).spans, [])
+
+@test("a tiny grammar given the light palette colours with the light keyword")
+tinyGrammarLight()
+  val h = textmateFromJson(Tiny, lightPalette()).ok.get
+  assert(hasSpan(h.highlight("hi", h.initial()).spans, 0, 2, 0xA626A4))
+
+@test("text that is not JSON is no grammar, and says why")
+notJson()
+  textmateFromJson("not json") match
+    Ok(_) -> assert(false, "not json loaded")
+    Err(why) -> assert(why.byteLength > 0)
+
+@test("an empty text is no grammar")
+emptyGrammar()
+  assert(textmateFromJson("").isErr)
+
+@test("a grammar cut off half way is no grammar")
+truncatedGrammar()
+  assert(textmateFromJson("{ \"scopeName\": \"source.t\", \"patterns\": [").isErr)
+
+@test("grammarForExtension answers the JSON text of a grammar the package carries")
+grammarByExtension()
+  assert(grammarForExtension("avin").get.contains("scopeName"))
+  assert(grammarForExtension("nope").isEmpty)
+
+@test("grammarForLanguage answers a grammar by its language's name in any case")
+grammarByLanguage()
+  assert(grammarForLanguage("Rust").get.contains("scopeName"))
+  assert(grammarForLanguage("nope").isEmpty)
+
+@test("Highlighter.fromJson loads a grammar that highlights to HTML with no warnings")
+loadedGrammar()
+  val h = Highlighter.fromJson(Tiny).ok.get
+  assertEq(h.loadWarnings(), [])
+  assert(h.highlight("oh hi").contains("<span"))
+
+@test("Highlighter.fromJson refuses text that is not JSON")
+loadedNotJson()
+  assert(Highlighter.fromJson("not json").isErr)
+
+@test("a pattern that does not compile is a warning, and the rest of the grammar still works")
+loadWarning()
+  val g = """
+    { "scopeName": "source.t",
+      "patterns": [ { "match": "(", "name": "comment.t" }, { "match": "hi", "name": "keyword.t" } ] }
+    """
+  val h = Highlighter.fromJson(g).ok.get
+  assertEq(h.loadWarnings().length, 1)
+  val lh = textmateFrom(h)
+  assert(hasSpan(lh.highlight("oh hi", lh.initial()).spans, 3, 5, DarkKeyword))
+
+@test("textmateFrom takes a grammar already loaded with the palette given")
+fromLoaded()
+  val lh = textmateFrom(Highlighter.fromJson(Tiny).ok.get, lightPalette())
+  assert(hasSpan(lh.highlight("hi", lh.initial()).spans, 0, 2, 0xA626A4))

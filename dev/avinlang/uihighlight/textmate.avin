@@ -1,0 +1,80 @@
+module dev.avinlang.uihighlight
+
+// syslui-highlight's `LineHighlighter` over grammars in the TextMate format, bound for Avin: a code
+// editor's rows coloured by the grammars the `highlighter` package carries, chosen by a file's
+// extension, or by a grammar a program reads itself. Every highlighter answered here is ui's
+// `LineHighlighter`, so it goes into `codeEditor` as it is.
+import dev.avinlang.ui.LineHighlighter
+
+/// The colour of each category a token's scopes fall in, each `0xRRGGBB`. A token in no category gets
+/// no span and is drawn in the theme's ink. `strings` is the colour of string literals.
+@sysl("sh.sysl.ui_highlight.Palette")
+data Palette(
+    keyword: int,
+    @sysl("string") strings: int,
+    comment: int,
+    number: int,
+    type: int,
+    function: int,
+    variable: int,
+    punctuation: int,
+)
+
+impl Palette
+  /// The colour of `category` (`"keyword"`, `"string"`, `"comment"`, `"number"`, `"type"`,
+  /// `"function"`, `"variable"` or `"punctuation"`), or `None` for any other name, `""` among them.
+  colorOf(category: string) -> Option[int]
+
+/// Atom's One Dark, for ui's dark theme; the palette a highlighter takes when given none.
+@sysl("sh.sysl.ui_highlight.dark_palette")
+darkPalette() -> Palette
+
+/// Atom's One Light, for ui's light theme.
+@sysl("sh.sysl.ui_highlight.light_palette")
+lightPalette() -> Palette
+
+/// A grammar loaded and ready to highlight with.
+@sysl("sh.sysl.highlighter.Highlighter")
+class Highlighter
+  /// Every pattern of the grammar that did not compile, with the reason; a rule holding one is left
+  /// out and the rest of the grammar still works.
+  loadWarnings() -> Vector[string]
+
+  /// `code` as HTML, each token in a `<span>` whose class names its category.
+  highlight(code: string) -> string
+
+@sysl("sh.sysl.highlighter.from_json", named)
+private highlighterOf(text: string) -> Result[Highlighter, string]
+
+object Highlighter
+  /// The grammar in a `.tmLanguage.json` text, or why it is not one.
+  fromJson(text: string) -> Result[Highlighter, string] = highlighterOf(text)
+
+/// The `.tmLanguage.json` text of the grammar the `highlighter` package carries for files ending in
+/// `.extension` (no dot, any case), or `None` where it carries none.
+@sysl("sh.sysl.highlighter.grammar_for_extension")
+grammarForExtension(extension: string) -> Option[string]
+
+/// The `.tmLanguage.json` text of the grammar the `highlighter` package carries for a language, by
+/// name in any case (`avin`, `lavin`, `sysl`, `rust`, `python`, …), or `None` where it carries none.
+@sysl("sh.sysl.highlighter.grammar_for_language")
+grammarForLanguage(name: string) -> Option[string]
+
+/// The highlighter for files ending in `.extension` (no dot, any case), from the grammars the
+/// `highlighter` package carries: `avin`, `lavin`, `sysl`, `rs`, `py`, `ts`, `js`, `json`, `yml`,
+/// `sh`, `html`, `xml`, `css`, `go` and the rest. `None` for an extension it carries no grammar for,
+/// which a caller answers with `plainHighlighter()`.
+@sysl("sh.sysl.ui_highlight.textmate_highlighter")
+textmateHighlighter(extension: string, palette: Palette = darkPalette()) -> Option[LineHighlighter]
+
+/// The highlighter for a grammar's JSON text, a `.tmLanguage.json` file the program read itself, or
+/// why it is not one.
+@sysl("sh.sysl.ui_highlight.textmate_from_json")
+textmateFromJson(
+    grammar: string,
+    palette: Palette = darkPalette(),
+) -> Result[LineHighlighter, string]
+
+/// The highlighter for a grammar already loaded.
+@sysl("sh.sysl.ui_highlight.textmate_from")
+textmateFrom(h: Highlighter, palette: Palette = darkPalette()) -> LineHighlighter

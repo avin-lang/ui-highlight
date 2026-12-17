@@ -1,0 +1,36 @@
+module tests.editor_render
+
+// ui's code editor with a TextMate highlighter made here, drawn on syslui's recording canvas with no
+// window and read back as what was drawn: each coloured span of a row drawn in its palette's ink.
+import tests.{assertSaid, say, sayLines}
+
+import dev.avinlang.ui.{
+  LineHighlighter, Rect, codeEditor, document, plainHighlighter, recorder, render
+}
+
+import dev.avinlang.uihighlight.{lightPalette, textmateHighlighter}
+
+private val Source = "val n = 42 // note\n/* a\nb */ x"
+
+// The highlighter for `extension`, or the plain one where the package carries no grammar for it.
+private highlighterFor(extension: string) -> LineHighlighter = textmateHighlighter(extension) match
+  Some(h) -> h
+  None -> plainHighlighter()
+
+// What an editor over `Source` highlighted by `h` draws, one operation a line, and its rows' spans.
+private show(title: string, h: LineHighlighter)
+  say(s"-- $title")
+  val e = codeEditor(document(Source), 1, 240, 3, h)
+  val c = recorder()
+  render(e, c, Rect(0, 0, 240, 48))
+  sayLines(c.dump())
+  for row in 0 ..< 3 do say(
+    s"row $row [${e.spans(row).map(s -> s"${s.from}..${s.to} #${s.color}").mkString(" ")}]"
+  )
+
+@test("an editor highlighted by an Avin grammar draws each span in its palette's colour")
+editorRender()
+  show("avin, dark", highlighterFor("avin"))
+  show("avin, light", textmateHighlighter("avin", lightPalette()).get)
+  show("unknown extension, plain", highlighterFor("nope"))
+  assertSaid("editor_render")

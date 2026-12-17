@@ -1,0 +1,111 @@
+-- avin, dark
+clip 0,0 240x48
+fill 0,0 240x48 #2237999
+fill 0,0 240x16 #1579814
+ink #15132911
+text 24,0 8x16 '1'
+unink
+ink #8027525
+text 24,16 8x16 '2'
+unink
+ink #8027525
+text 24,32 8x16 '3'
+unink
+clip 40,0 200x48
+ink #13007069
+text 40,0 24x16 'val'
+unink
+ink #14707829
+text 72,0 8x16 'n'
+unink
+ink #13007069
+text 88,0 8x16 '='
+unink
+ink #13736550
+text 104,0 16x16 '42'
+unink
+ink #6054768
+text 128,0 56x16 '// note'
+unink
+ink #13007069
+text 40,16 16x16 '/*'
+unink
+text 56,16 16x16 ' a'
+text 40,32 16x16 'b '
+ink #13007069
+text 56,32 16x16 '*/'
+unink
+text 72,32 16x16 ' x'
+unclip
+unclip
+hit 0,0 240x48
+row 0 [0..3 #13007069 4..5 #14707829 6..7 #13007069 8..10 #13736550 11..18 #6054768]
+row 1 [0..2 #13007069]
+row 2 [2..4 #13007069]
+-- avin, light
+clip 0,0 240x48
+fill 0,0 240x48 #2237999
+fill 0,0 240x16 #1579814
+ink #15132911
+text 24,0 8x16 '1'
+unink
+ink #8027525
+text 24,16 8x16 '2'
+unink
+ink #8027525
+text 24,32 8x16 '3'
+unink
+clip 40,0 200x48
+ink #10888868
+text 40,0 24x16 'val'
+unink
+ink #14964297
+text 72,0 8x16 'n'
+unink
+ink #10888868
+text 88,0 8x16 '='
+unink
+ink #9988097
+text 104,0 16x16 '42'
+unink
+ink #10527143
+text 128,0 56x16 '// note'
+unink
+ink #10888868
+text 40,16 16x16 '/*'
+unink
+text 56,16 16x16 ' a'
+text 40,32 16x16 'b '
+ink #10888868
+text 56,32 16x16 '*/'
+unink
+text 72,32 16x16 ' x'
+unclip
+unclip
+hit 0,0 240x48
+row 0 [0..3 #10888868 4..5 #14964297 6..7 #10888868 8..10 #9988097 11..18 #10527143]
+row 1 [0..2 #10888868]
+row 2 [2..4 #10888868]
+-- unknown extension, plain
+clip 0,0 240x48
+fill 0,0 240x48 #2237999
+fill 0,0 240x16 #1579814
+ink #15132911
+text 24,0 8x16 '1'
+unink
+ink #8027525
+text 24,16 8x16 '2'
+unink
+ink #8027525
+text 24,32 8x16 '3'
+unink
+clip 40,0 200x48
+text 40,0 144x16 'val n = 42 // note'
+text 40,16 32x16 '/* a'
+text 40,32 48x16 'b */ x'
+unclip
+unclip
+hit 0,0 240x48
+row 0 []
+row 1 []
+row 2 []
