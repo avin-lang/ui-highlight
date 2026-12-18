@@ -84,6 +84,30 @@ markdownFenceCloses()
   val close = h.highlight("```", inside.state)
   assertEq(colorAt(h.highlight("val is prose", close.state).spans, 0), None)
 
+@test("a markdown setext heading's underline marks the line above as a heading")
+markdownSetext()
+  val h = textmateHighlighter("md").get
+  val title = h.highlight("Title", h.initial())
+  assert(colorAt(h.highlight("=====", title.state).spans, 0).isDefined)
+
+@test("a markdown line indented four spaces after a blank line is code")
+markdownIndentedCode()
+  val h = textmateHighlighter("md").get
+  val blank = h.highlight("", h.initial())
+  assert(colorAt(h.highlight("    let x = 1", blank.state).spans, 4).isDefined)
+
+@test("a markdown line indented four spaces inside a paragraph is not code")
+markdownParagraphContinues()
+  val h = textmateHighlighter("md").get
+  val para = h.highlight("Some words", h.initial())
+  assertEq(colorAt(h.highlight("    more words", para.state).spans, 4), None)
+
+@test("a markdown hocon fence colours the line inside it as HOCON")
+markdownHoconFence()
+  val h = textmateHighlighter("md").get
+  val open = h.highlight("```hocon", h.initial())
+  assert(hasSpan(h.highlight("size = 42", open.state).spans, 7, 9, DarkNumber))
+
 @test("a .hocon highlighter is found and colours a number and a comment")
 hoconFound()
   val h = textmateHighlighter("hocon").get
