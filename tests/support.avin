@@ -31,9 +31,9 @@ assertSaid(name: string)
 
 // Whether `spans` holds one running from byte `from` to byte `to` in `color`.
 hasSpan(spans: Vector[Span], from: int, to: int, color: int) -> bool =
-  spans.exists(s -> s.from == from && s.to == to && s.color == long(color))
+  spans.exists(s -> s.from == from and s.to == to and s.color == long(color))
 
 // The colour of the span covering byte `at`, or `None` where `at` is drawn in the theme's ink.
 colorAt(spans: Vector[Span], at: int) -> Option[long] = spans.find(
-  s -> s.from <= at && at < s.to
+  s -> s.from <= at and at < s.to
 ).map(s -> s.color)
