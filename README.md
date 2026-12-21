@@ -14,13 +14,13 @@ its `avin.hocon`, beside ui:
 
 ```hocon
 dependencies {
-  ui { git = "github.com/avin-lang/ui", version = "0.0.7" }
-  ui-highlight { git = "github.com/avin-lang/ui-highlight", version = "0.0.3" }
+  ui { git = "github.com/avin-lang/ui", version = "0.0.8" }
+  ui-highlight { git = "github.com/avin-lang/ui-highlight", version = "0.0.4" }
 }
 ```
 
-or with `avin add github.com/avin-lang/ui-highlight@0.0.3`. ui-highlight 0.0.3 needs avin 0.0.73
-or later and ui 0.0.7.
+or with `avin add github.com/avin-lang/ui-highlight@0.0.4`. ui-highlight 0.0.4 needs avin 0.0.81
+or later and ui 0.0.8.
 
 ```text
 import dev.avinlang.ui.{codeEditor, document, plainHighlighter}
